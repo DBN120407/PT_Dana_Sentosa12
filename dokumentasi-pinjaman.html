@@ -1,0 +1,937 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>0. Judul — Perancangan Database Pinjaman Online (SQL &amp; Presentasi)</title>
+  <style>
+    :root {
+      --bg: #f4f7fb;
+      --surface: #ffffff;
+      --surface-alt: #f8fafc;
+      --primary: #1d4ed8;
+      --primary-dark: #1e3a8a;
+      --accent: #0ea5e9;
+      --text: #0f172a;
+      --muted: #475569;
+      --border: #e2e8f0;
+      --success: #15803d;
+      --success-bg: #dcfce7;
+      --warning-bg: #fef3c7;
+      --warning-text: #92400e;
+      --code-bg: #0f172a;
+      --code-text: #e2e8f0;
+      --radius: 12px;
+      --shadow: 0 4px 18px rgba(15, 23, 42, 0.06);
+    }
+
+    * { box-sizing: border-box; }
+
+    body {
+      margin: 0;
+      font-family: "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+      background: var(--bg);
+      color: var(--text);
+      line-height: 1.65;
+    }
+
+    /* Header / 0. Judul */
+    header.hero {
+      background: linear-gradient(135deg, var(--primary-dark), var(--primary), var(--accent));
+      color: #fff;
+      padding: 48px 24px 56px;
+    }
+    .hero-inner {
+      max-width: 1120px;
+      margin: 0 auto;
+    }
+    .badge-row {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+      margin-bottom: 14px;
+    }
+    .badge {
+      background: rgba(255, 255, 255, 0.18);
+      border: 1px solid rgba(255, 255, 255, 0.3);
+      padding: 4px 12px;
+      border-radius: 999px;
+      font-size: 12px;
+      font-weight: 600;
+      letter-spacing: 0.3px;
+    }
+    .hero h1 {
+      margin: 0 0 12px;
+      font-size: clamp(1.7rem, 3.5vw, 2.6rem);
+      line-height: 1.2;
+    }
+    .hero p.subtitle {
+      margin: 0 0 20px;
+      max-width: 820px;
+      font-size: 1.05rem;
+      opacity: 0.95;
+    }
+    .meta-bar {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 18px;
+      font-size: 0.9rem;
+      opacity: 0.92;
+    }
+
+    /* Sticky Nav */
+    nav.toc {
+      position: sticky;
+      top: 0;
+      z-index: 40;
+      background: rgba(255, 255, 255, 0.95);
+      backdrop-filter: blur(8px);
+      border-bottom: 1px solid var(--border);
+      box-shadow: 0 2px 8px rgba(0, 0, 0, 0.04);
+    }
+    .toc-inner {
+      max-width: 1120px;
+      margin: 0 auto;
+      padding: 10px 24px;
+      display: flex;
+      gap: 8px;
+      overflow-x: auto;
+    }
+    .toc a {
+      text-decoration: none;
+      color: var(--muted);
+      font-size: 0.85rem;
+      font-weight: 600;
+      padding: 6px 12px;
+      border-radius: 8px;
+      white-space: nowrap;
+      transition: all 0.2s;
+    }
+    .toc a:hover {
+      background: #eff6ff;
+      color: var(--primary);
+    }
+
+    /* Container */
+    main {
+      max-width: 1120px;
+      margin: 28px auto 64px;
+      padding: 0 24px;
+      display: grid;
+      gap: 24px;
+    }
+
+    section.card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 28px;
+      box-shadow: var(--shadow);
+    }
+
+    .sec-head {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      flex-wrap: wrap;
+      gap: 12px;
+      border-bottom: 2px solid #eff6ff;
+      padding-bottom: 12px;
+      margin-bottom: 18px;
+    }
+    .sec-head h2 {
+      margin: 0;
+      font-size: 1.35rem;
+      color: var(--primary-dark);
+    }
+    .sec-tag {
+      font-size: 0.78rem;
+      font-weight: 700;
+      text-transform: uppercase;
+      color: var(--primary);
+      background: #eff6ff;
+      padding: 4px 10px;
+      border-radius: 6px;
+    }
+
+    .tip-box {
+      background: var(--warning-bg);
+      color: var(--warning-text);
+      border-left: 4px solid #d97706;
+      padding: 12px 16px;
+      border-radius: 8px;
+      font-size: 0.92rem;
+      margin: 14px 0;
+    }
+
+    .info-box {
+      background: #eff6ff;
+      color: #1e3a8a;
+      border-left: 4px solid var(--primary);
+      padding: 12px 16px;
+      border-radius: 8px;
+      font-size: 0.92rem;
+      margin: 14px 0;
+    }
+
+    /* Tables */
+    .table-wrap {
+      overflow-x: auto;
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      margin: 14px 0;
+    }
+    table {
+      width: 100%;
+      border-collapse: collapse;
+      font-size: 0.9rem;
+    }
+    th, td {
+      padding: 10px 12px;
+      border-bottom: 1px solid var(--border);
+      text-align: left;
+      vertical-align: top;
+    }
+    th {
+      background: var(--surface-alt);
+      font-weight: 700;
+      color: var(--text);
+    }
+    tr:last-child td { border-bottom: none; }
+    tr:hover td { background: #f8fafc; }
+
+    .pill-pk {
+      background: #dbeafe;
+      color: #1e40af;
+      font-weight: 700;
+      font-size: 0.75rem;
+      padding: 2px 6px;
+      border-radius: 4px;
+    }
+    .pill-fk {
+      background: #ede9fe;
+      color: #5b21b6;
+      font-weight: 700;
+      font-size: 0.75rem;
+      padding: 2px 6px;
+      border-radius: 4px;
+    }
+
+    /* ERD Grid */
+    .erd-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(240px, 1fr));
+      gap: 16px;
+      margin-top: 14px;
+    }
+    .erd-entity {
+      border: 1.5px solid #cbd5e1;
+      border-radius: 10px;
+      overflow: hidden;
+      background: #fff;
+    }
+    .erd-entity-title {
+      background: var(--primary-dark);
+      color: #fff;
+      font-weight: 700;
+      padding: 8px 12px;
+      font-size: 0.92rem;
+      display: flex;
+      justify-content: space-between;
+    }
+    .erd-entity ul {
+      list-style: none;
+      margin: 0;
+      padding: 10px 12px;
+      font-size: 0.84rem;
+    }
+    .erd-entity li {
+      padding: 3px 0;
+      border-bottom: 1px dashed #e2e8f0;
+      display: flex;
+      justify-content: space-between;
+      gap: 6px;
+    }
+    .erd-entity li:last-child { border-bottom: none; }
+    .erd-type { color: var(--muted); font-family: monospace; font-size: 0.78rem; }
+
+    /* Interactive Form & SQL Output */
+    .form-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(210px, 1fr));
+      gap: 14px;
+      margin-bottom: 16px;
+    }
+    .field label {
+      display: block;
+      font-size: 0.84rem;
+      font-weight: 600;
+      margin-bottom: 5px;
+      color: var(--text);
+    }
+    .field input, .field select {
+      width: 100%;
+      padding: 9px 11px;
+      border: 1px solid #cbd5e1;
+      border-radius: 8px;
+      font-size: 0.9rem;
+      background: #fff;
+    }
+    .btn-row {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 10px;
+      margin: 12px 0;
+    }
+    button {
+      cursor: pointer;
+      border: none;
+      border-radius: 8px;
+      padding: 10px 16px;
+      font-weight: 600;
+      font-size: 0.9rem;
+      transition: transform 0.08s ease, opacity 0.2s;
+    }
+    button:active { transform: scale(0.98); }
+    .btn-primary { background: var(--primary); color: #fff; }
+    .btn-primary:hover { background: var(--primary-dark); }
+    .btn-secondary { background: #e2e8f0; color: var(--text); }
+    .btn-secondary:hover { background: #cbd5e1; }
+    .btn-success { background: var(--success); color: #fff; }
+
+    .status-toast {
+      display: inline-block;
+      margin-left: 8px;
+      font-size: 0.85rem;
+      font-weight: 600;
+      color: var(--success);
+    }
+
+    pre {
+      background: var(--code-bg);
+      color: var(--code-text);
+      padding: 16px;
+      border-radius: 10px;
+      overflow-x: auto;
+      font-size: 0.83rem;
+      line-height: 1.55;
+      margin: 12px 0;
+    }
+    code { font-family: "Cascadia Code", Consolas, Monaco, monospace; }
+
+    /* Tabs for Normalization */
+    .norm-tabs {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+      margin-bottom: 12px;
+    }
+    .norm-tab {
+      background: #f1f5f9;
+      color: var(--text);
+      padding: 7px 14px;
+      border-radius: 8px;
+      font-size: 0.85rem;
+      font-weight: 700;
+    }
+    .norm-tab.active {
+      background: var(--primary);
+      color: #fff;
+    }
+    .norm-panel { display: none; }
+    .norm-panel.active { display: block; }
+
+    @media print {
+      nav.toc, .interactive-box, .btn-row { display: none !important; }
+      body { background: #fff; }
+      section.card { box-shadow: none; border: 1px solid #ccc; break-inside: avoid; }
+    }
+  </style>
+</head>
+<body>
+
+  <!-- 0. JUDUL -->
+  <header class="hero" id="sec-0">
+    <div class="hero-inner">
+      <div class="badge-row">
+        <span class="badge">0. Judul</span>
+        <span class="badge">SQL Developer &amp; Web Developer</span>
+        <span class="badge">MySQL 8.0+</span>
+        <span class="badge">Siap Blog / WordPress / Blogger</span>
+      </div>
+      <h1>Rancang Bangun Database Sistem Pinjaman Online (P2P Lending) Berbasis Relasional MySQL</h1>
+      <p class="subtitle">
+        Panduan lengkap mulai dari alur cerita bisnis, matriks relasi, dokumen pendukung (KYC), normalisasi (Unnormal, 1NF, 2NF, 3NF), ERD, LRS, hingga skrip SQL siap pakai dan simulator pengisian data interaktif untuk presentasi.
+      </p>
+      <div class="meta-bar">
+        <span><strong>Topik:</strong> Sistem Pinjaman Online</span>
+        <span><strong>Format:</strong> Artikel Web + Presentasi + SQL</span>
+        <span><strong>Publikasi:</strong> Blog / WordPress / Blogger</span>
+      </div>
+    </div>
+  </header>
+
+  <nav class="toc">
+    <div class="toc-inner">
+      <a href="#sec-0">0. Judul</a>
+      <a href="#sec-1">1. Cerita</a>
+      <a href="#sec-2">2. Matriks Relasi</a>
+      <a href="#sec-3">3. Dokumen Pendukung</a>
+      <a href="#sec-4">4. Normalisasi</a>
+      <a href="#sec-5">5. ERD</a>
+      <a href="#sec-6">6. LRS</a>
+      <a href="#sec-7">7. Database / MySQL</a>
+    </div>
+  </nav>
+
+  <main>
+    <!-- 1. CERITA -->
+    <section class="card" id="sec-1">
+      <div class="sec-head">
+        <h2>1. Cerita Bisnis &amp; Alur Sistem Pinjaman Online</h2>
+        <span class="sec-tag">Instruksi 1</span>
+      </div>
+      <p>
+        Bayangkan sebuah platform fintech bernama <strong>FinPay Kilat</strong> yang melayani pinjaman jangka pendek dan modal usaha mikro secara daring. Saat <strong>Rina Kusuma</strong> ingin mengajukan pinjaman Rp3.000.000 selama 30 hari, sistem tidak boleh langsung mencairkan dana tanpa pengecekan identitas dan kemampuan bayar.
+      </p>
+      <p>
+        Alur ceritanya berjalan bertahap:
+      </p>
+      <ol>
+        <li><strong>Registrasi &amp; Profil:</strong> Nasabah mendaftar akun dengan NIK, data pekerjaan, pendapatan bulanan, serta mencantumkan <em>kontak darurat</em> dan <em>rekening bank</em> pencairan.</li>
+        <li><strong>Unggah Dokumen &amp; KYC:</strong> Nasabah mengunggah KTP, foto selfie KTP, dan slip gaji. Tim <em>Credit Risk Analyst</em> (verifier) memeriksa keaslian dokumen tersebut.</li>
+        <li><strong>Pengajuan &amp; Persetujuan:</strong> Nasabah memilih produk pinjaman (misal: <em>Pinjaman Kilat 30 Hari</em>), menentukan nominal dan tenor, lalu sistem mencatat status pengajuan.</li>
+        <li><strong>Pencairan &amp; Jadwal Angsuran:</strong> Jika disetujui, terbentuk kontrak <code>pinjaman</code> (menghitung biaya admin, dana cair, bunga, dan total tagihan) beserta <code>jadwal_angsuran</code>.</li>
+        <li><strong>Pembayaran &amp; Audit Log:</strong> Nasabah membayar cicilan lewat Virtual Account/QRIS. Setiap pembayaran memperbarui sisa tagihan dan tercatat di <code>log_aktivitas</code> agar transparan saat audit.</li>
+      </ol>
+      <div class="tip-box">
+        <strong>Tips Presentasi (1. Cerita):</strong> Mulailah presentasi dengan kisah 1 nasabah dari daftar akun sampai bayar cicilan pertama agar audiens langsung menangkap alasan tiap tabel dibuat.
+      </div>
+    </section>
+
+    <!-- 2. MATRIKS RELASI -->
+    <section class="card" id="sec-2">
+      <div class="sec-head">
+        <h2>2. Matriks Relasi Antar Entitas</h2>
+        <span class="sec-tag">Instruksi 2</span>
+      </div>
+      <p>
+        Matriks berikut menunjukkan kardinalitas relasi utama antar tabel dalam database pinjaman online (<code>1:1</code> One-to-One, <code>1:N</code> One-to-Many, <code>N:1</code> Many-to-One):
+      </p>
+      <div class="table-wrap">
+        <table>
+          <thead>
+            <tr>
+              <th>Entitas Asal</th>
+              <th>Entitas Tujuan</th>
+              <th>Kardinalitas</th>
+              <th>Foreign Key</th>
+              <th>Makna Bisnis</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr>
+              <td><code>users</code></td>
+              <td><code>kontak_darurat</code></td>
+              <td><strong>1 : N</strong></td>
+              <td><code>kontak_darurat.id_user</code></td>
+              <td>Satu nasabah dapat memiliki satu atau beberapa kontak darurat.</td>
+            </tr>
+            <tr>
+              <td><code>users</code></td>
+              <td><code>dokumen_pendukung</code></td>
+              <td><strong>1 : N</strong></td>
+              <td><code>dokumen_pendukung.id_user</code></td>
+              <td>Satu nasabah mengunggah banyak dokumen verifikasi (KTP, slip gaji, dll.).</td>
+            </tr>
+            <tr>
+              <td><code>users</code></td>
+              <td><code>rekening_bank</code></td>
+              <td><strong>1 : N</strong></td>
+              <td><code>rekening_bank.id_user</code></td>
+              <td>Satu nasabah dapat mendaftarkan beberapa rekening bank tujuan pencairan.</td>
+            </tr>
+            <tr>
+              <td><code>users</code> &amp; <code>produk_pinjaman</code></td>
+              <td><code>pengajuan_pinjaman</code></td>
+              <td><strong>1 : N</strong></td>
+              <td><code>id_user</code>, <code>id_produk</code>, <code>id_rekening</code></td>
+              <td>Nasabah dapat mengajukan banyak pinjaman; satu produk dipakai banyak pengajuan.</td>
+            </tr>
+            <tr>
+              <td><code>pengajuan_pinjaman</code></td>
+              <td><code>pinjaman</code></td>
+              <td><strong>1 : 1</strong> (opsional cair)</td>
+              <td><code>pinjaman.id_pengajuan</code> (UNIQUE)</td>
+              <td>Pengajuan yang disetujui akan melahirkan satu kontrak pinjaman aktif.</td>
+            </tr>
+            <tr>
+              <td><code>pinjaman</code></td>
+              <td><code>jadwal_angsuran</code></td>
+              <td><strong>1 : N</strong></td>
+              <td><code>jadwal_angsuran.id_pinjaman</code></td>
+              <td>Satu kontrak pinjaman dipecah menjadi beberapa jadwal cicilan/angsuran.</td>
+            </tr>
+            <tr>
+              <td><code>pinjaman</code> / <code>jadwal_angsuran</code></td>
+              <td><code>pembayaran</code></td>
+              <td><strong>1 : N</strong></td>
+              <td><code>pembayaran.id_pinjaman</code>, <code>id_angsuran</code></td>
+              <td>Satu pinjaman/angsuran dapat menerima satu atau beberapa transaksi pembayaran.</td>
+            </tr>
+            <tr>
+              <td><code>users</code></td>
+              <td><code>log_aktivitas</code></td>
+              <td><strong>1 : N</strong></td>
+              <td><code>log_aktivitas.id_user</code></td>
+              <td>Mencatat jejak aktivitas pengguna dan keputusan verifikator.</td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
+    </section>
+
+    <!-- 3. DOKUMEN PENDUKUNG -->
+    <section class="card" id="sec-3">
+      <div class="sec-head">
+        <h2>3. Dokumen Pendukung (KYC, Legalitas &amp; Persyaratan)</h2>
+        <span class="sec-tag">Instruksi 3</span>
+      </div>
+      <p>
+        Dalam sistem pinjaman online, dokumen pendukung wajib dikelola terstruktur untuk mitigasi risiko gagal bayar (<em>credit risk</em>) dan kepatuhan regulasi:
+      </p>
+      <div class="table-wrap">
+        <table>
+          <thead>
+            <tr>
+              <th>Jenis Dokumen</th>
+              <th>Kode ENUM</th>
+              <th>Fungsi Verifikasi</th>
+              <th>Status Alur</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr>
+              <td>Kartu Tanda Penduduk</td>
+              <td><code>KTP</code></td>
+              <td>Validasi NIK, nama sesuai identitas, usia minimal, dan domisili.</td>
+              <td><code>MENUNGGU</code> &rarr; <code>DISETUJUI</code> / <code>DITOLAK</code></td>
+            </tr>
+            <tr>
+              <td>Foto Selfie memegang KTP</td>
+              <td><code>SELFIE_KTP</code></td>
+              <td>Mencegah pemalsuan identitas / joki pengajuan pinjaman.</td>
+              <td><code>MENUNGGU</code> &rarr; <code>DISETUJUI</code> / <code>DITOLAK</code></td>
+            </tr>
+            <tr>
+              <td>Slip Gaji / Bukti Penghasilan</td>
+              <td><code>SLIP_GAJI</code></td>
+              <td>Mengukur rasio cicilan terhadap pendapatan (DSR - <em>Debt Service Ratio</em>).</td>
+              <td><code>MENUNGGU</code> &rarr; <code>DISETUJUI</code> / <code>DITOLAK</code></td>
+            </tr>
+            <tr>
+              <td>Rekening Koran</td>
+              <td><code>REKENING_KORAN</code></td>
+              <td>Melihat arus kas bulanan nasabah atau omzet usaha.</td>
+              <td><code>MENUNGGU</code> &rarr; <code>DISETUJUI</code> / <code>DITOLAK</code></td>
+            </tr>
+            <tr>
+              <td>NPWP</td>
+              <td><code>NPWP</code></td>
+              <td>Kelengkapan administrasi pajak terutama untuk pinjaman nominal lebih besar.</td>
+              <td><code>MENUNGGU</code> &rarr; <code>DISETUJUI</code> / <code>DITOLAK</code></td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
+    </section>
+
+    <!-- 4. NORMALISASI -->
+    <section class="card" id="sec-4">
+      <div class="sec-head">
+        <h2>4. Normalisasi Database (Unnormal, 1NF, 2NF, 3NF)</h2>
+        <span class="sec-tag">Instruksi 4</span>
+      </div>
+      <p>Klik tab di bawah untuk menjelaskan tiap tahap normalisasi saat presentasi:</p>
+
+      <div class="norm-tabs" role="tablist">
+        <button type="button" class="norm-tab active" data-norm="unnorm">Unnormalized (UNF)</button>
+        <button type="button" class="norm-tab" data-norm="1nf">1NF (First Normal Form)</button>
+        <button type="button" class="norm-tab" data-norm="2nf">2NF (Second Normal Form)</button>
+        <button type="button" class="norm-tab" data-norm="3nf">3NF (Third Normal Form)</button>
+      </div>
+
+      <div class="norm-panel active" id="norm-unnorm">
+        <div class="info-box">
+          <strong>Unnormalized Form (UNF):</strong> Seluruh data pengajuan, kontak darurat, dokumen, dan cicilan masih menumpuk dalam satu form/tabel mentah, mengandung nilai berulang (<em>repeating groups</em>) dan sel majemuk.
+        </div>
+        <p>Contoh field mentah: <code>id_pengajuan, nama_nasabah, nik, kontak_darurat_1_2, daftar_dokumen, bunga_produk, nama_produk, cicilan_ke_1_2_3_tgl_nominal</code>.</p>
+      </div>
+
+      <div class="norm-panel" id="norm-1nf">
+        <div class="info-box">
+          <strong>1NF (Atomik &amp; Bebas Grup Berulang):</strong> Setiap kolom bernilai atomik (tunggal), tidak ada daftar koma/ganda dalam satu sel, dan setiap baris punya identitas unik (Primary Key).
+        </div>
+        <p>Kontak darurat dipisah ke baris-baris terpisah per kontak, dan jadwal angsuran dipecah per baris angsuran (<code>angsuran_ke</code>) alih-alih kolom <code>cicilan_1, cicilan_2, cicilan_3</code>.</p>
+      </div>
+
+      <div class="norm-panel" id="norm-2nf">
+        <div class="info-box">
+          <strong>2NF (Bebas Ketergantungan Parsial):</strong> Sudah memenuhi 1NF dan setiap atribut non-key bergantung penuh pada seluruh Primary Key (bukan hanya sebagian dari composite key).
+        </div>
+        <p>Atribut produk (<code>bunga_harian_persen</code>, <code>biaya_admin_persen</code>) dipindahkan ke tabel <code>produk_pinjaman</code>, sedangkan atribut rincian cicilan (<code>tanggal_jatuh_tempo</code>, <code>nominal_pokok</code>) berada di <code>jadwal_angsuran</code>.</p>
+      </div>
+
+      <div class="norm-panel" id="norm-3nf">
+        <div class="info-box">
+          <strong>3NF (Bebas Ketergantungan Transitif):</strong> Sudah memenuhi 2NF dan tidak ada atribut non-key yang bergantung pada atribut non-key lainnya.
+        </div>
+        <p>Data rekening bank dipisah ke <code>rekening_bank</code> (tidak bergantung transitif lewat nama bank/kota), dan data verifikasi dokumen dipisah ke <code>dokumen_pendukung</code> dengan <code>id_user</code> dan <code>verified_by</code> sebagai Foreign Key.</p>
+      </div>
+    </section>
+
+    <!-- 5. ERD -->
+    <section class="card" id="sec-5">
+      <div class="sec-head">
+        <h2>5. ERD (Entity Relationship Diagram)</h2>
+        <span class="sec-tag">Instruksi 5</span>
+      </div>
+      <p>Visualisasi entitas dan atribut kunci (PK / FK) yang menjadi dasar perancangan database:</p>
+
+      <div class="erd-grid">
+        <div class="erd-entity">
+          <div class="erd-entity-title"><span>users</span><span>PK: id_user</span></div>
+          <ul>
+            <li><span><span class="pill-pk">PK</span> id_user</span><span class="erd-type">INT</span></li>
+            <li><span>kode_user, nik</span><span class="erd-type">VARCHAR</span></li>
+            <li><span>nama_lengkap, email</span><span class="erd-type">VARCHAR</span></li>
+            <li><span>pendapatan_bulanan</span><span class="erd-type">DECIMAL</span></li>
+            <li><span>skor_kredit, role_user</span><span class="erd-type">INT / ENUM</span></li>
+          </ul>
+        </div>
+
+        <div class="erd-entity">
+          <div class="erd-entity-title"><span>kontak_darurat</span><span>1:N dari users</span></div>
+          <ul>
+            <li><span><span class="pill-pk">PK</span> id_kontak_darurat</span><span class="erd-type">INT</span></li>
+            <li><span><span class="pill-fk">FK</span> id_user</span><span class="erd-type">INT</span></li>
+            <li><span>nama_kontak, hubungan</span><span class="erd-type">VARCHAR</span></li>
+            <li><span>no_hp_darurat</span><span class="erd-type">VARCHAR</span></li>
+          </ul>
+        </div>
+
+        <div class="erd-entity">
+          <div class="erd-entity-title"><span>dokumen_pendukung</span><span>1:N dari users</span></div>
+          <ul>
+            <li><span><span class="pill-pk">PK</span> id_dokumen</span><span class="erd-type">INT</span></li>
+            <li><span><span class="pill-fk">FK</span> id_user</span><span class="erd-type">INT</span></li>
+            <li><span>jenis_dokumen, url_file</span><span class="erd-type">ENUM/VAR</span></li>
+            <li><span>status_verifikasi</span><span class="erd-type">ENUM</span></li>
+            <li><span><span class="pill-fk">FK</span> verified_by</span><span class="erd-type">INT</span></li>
+          </ul>
+        </div>
+
+        <div class="erd-entity">
+          <div class="erd-entity-title"><span>produk_pinjaman</span><span>PK: id_produk</span></div>
+          <ul>
+            <li><span><span class="pill-pk">PK</span> id_produk</span><span class="erd-type">INT</span></li>
+            <li><span>kode_produk, nama_produk</span><span class="erd-type">VARCHAR</span></li>
+            <li><span>bunga_harian_persen</span><span class="erd-type">DECIMAL</span></li>
+            <li><span>min_nominal, max_nominal</span><span class="erd-type">DECIMAL</span></li>
+            <li><span>tenor_hari, status_produk</span><span class="erd-type">INT / ENUM</span></li>
+          </ul>
+        </div>
+
+        <div class="erd-entity">
+          <div class="erd-entity-title"><span>rekening_bank</span><span>1:N dari users</span></div>
+          <ul>
+            <li><span><span class="pill-pk">PK</span> id_rekening</span><span class="erd-type">INT</span></li>
+            <li><span><span class="pill-fk">FK</span> id_user</span><span class="erd-type">INT</span></li>
+            <li><span>nama_bank, nomor_rekening</span><span class="erd-type">VARCHAR</span></li>
+            <li><span>atas_nama, is_utama</span><span class="erd-type">VAR / TINY</span></li>
+          </ul>
+        </div>
+
+        <div class="erd-entity">
+          <div class="erd-entity-title"><span>pengajuan_pinjaman</span><span>PK: id_pengajuan</span></div>
+          <ul>
+            <li><span><span class="pill-pk">PK</span> id_pengajuan</span><span class="erd-type">INT</span></li>
+            <li><span><span class="pill-fk">FK</span> id_user, id_produk</span><span class="erd-type">INT</span></li>
+            <li><span><span class="pill-fk">FK</span> id_rekening</span><span class="erd-type">INT</span></li>
+            <li><span>nominal_diajukan, tenor_hari</span><span class="erd-type">DEC / INT</span></li>
+            <li><span>status_pengajuan</span><span class="erd-type">ENUM</span></li>
+          </ul>
+        </div>
+
+        <div class="erd-entity">
+          <div class="erd-entity-title"><span>pinjaman</span><span>1:1 pengajuan</span></div>
+          <ul>
+            <li><span><span class="pill-pk">PK</span> id_pinjaman</span><span class="erd-type">INT</span></li>
+            <li><span><span class="pill-fk">FK</span> id_pengajuan, id_user</span><span class="erd-type">INT</span></li>
+            <li><span>pokok_pinjaman, dana_cair</span><span class="erd-type">DECIMAL</span></li>
+            <li><span>total_tagihan, sisa_tagihan</span><span class="erd-type">DECIMAL</span></li>
+            <li><span>tanggal_jatuh_tempo, status</span><span class="erd-type">DATE/ENUM</span></li>
+          </ul>
+        </div>
+
+        <div class="erd-entity">
+          <div class="erd-entity-title"><span>jadwal_angsuran &amp; pembayaran</span><span>1:N pinjaman</span></div>
+          <ul>
+            <li><span><span class="pill-pk">PK</span> id_angsuran / id_pembayaran</span><span class="erd-type">INT</span></li>
+            <li><span><span class="pill-fk">FK</span> id_pinjaman, id_user</span><span class="erd-type">INT</span></li>
+            <li><span>angsuran_ke / metode_bayar</span><span class="erd-type">INT/ENUM</span></li>
+            <li><span>total_angsuran / jumlah_bayar</span><span class="erd-type">DECIMAL</span></li>
+            <li><span>status_angsuran / status_bayar</span><span class="erd-type">ENUM</span></li>
+          </ul>
+        </div>
+      </div>
+    </section>
+
+    <!-- 6. LRS -->
+    <section class="card" id="sec-6">
+      <div class="sec-head">
+        <h2>6. LRS (Logical Record Structure)</h2>
+        <span class="sec-tag">Instruksi 6</span>
+      </div>
+      <p>
+        LRS menggambarkan struktur record logis hasil translasi ERD ke model relasional lengkap dengan penanda <strong>PK</strong> (Primary Key) dan <strong>FK</strong> (Foreign Key):
+      </p>
+      <pre><code>users (<u>id_user</u>, kode_user, nama_lengkap, nik, tanggal_lahir, jenis_kelamin, email, no_hp, alamat_lengkap, kota, pekerjaan, pendapatan_bulanan, skor_kredit, role_user, status_akun)
+
+kontak_darurat (<u>id_kontak_darurat</u>, <u>*id_user</u>, nama_kontak, hubungan, no_hp_darurat, alamat_kontak)
+
+dokumen_pendukung (<u>id_dokumen</u>, <u>*id_user</u>, jenis_dokumen, nomor_dokumen, url_file, status_verifikasi, catatan_verifikasi, <u>*verified_by</u>, verified_at)
+
+produk_pinjaman (<u>id_produk</u>, kode_produk, nama_produk, bunga_harian_persen, biaya_admin_persen, denda_harian_persen, min_nominal, max_nominal, tenor_hari, status_produk)
+
+rekening_bank (<u>id_rekening</u>, <u>*id_user</u>, nama_bank, nomor_rekening, atas_nama, is_utama)
+
+pengajuan_pinjaman (<u>id_pengajuan</u>, nomor_pengajuan, <u>*id_user</u>, <u>*id_produk</u>, <u>*id_rekening</u>, nominal_diajukan, tenor_hari, tujuan_pinjaman, tanggal_pengajuan, status_pengajuan, <u>*id_verifikator</u>, tanggal_keputusan, alasan_keputusan)
+
+pinjaman (<u>id_pinjaman</u>, nomor_kontrak, <u>*id_pengajuan</u>, <u>*id_user</u>, pokok_pinjaman, biaya_admin, dana_cair, total_bunga, total_tagihan, sisa_tagihan, tanggal_cair, tanggal_jatuh_tempo, status_pinjaman)
+
+jadwal_angsuran (<u>id_angsuran</u>, <u>*id_pinjaman</u>, angsuran_ke, tanggal_jatuh_tempo, nominal_pokok, nominal_bunga, nominal_denda, total_angsuran, jumlah_terbayar, status_angsuran, tanggal_lunas)
+
+pembayaran (<u>id_pembayaran</u>, kode_transaksi, <u>*id_pinjaman</u>, <u>*id_angsuran</u>, <u>*id_user</u>, metode_pembayaran, jumlah_bayar, tanggal_bayar, status_pembayaran, referensi_gateway)
+
+log_aktivitas (<u>id_log</u>, <u>*id_user</u>, tabel_terkait, id_record, aksi, deskripsi, waktu_kejadian)</code></pre>
+    </section>
+
+    <!-- 7. DATABASE / MYSQL + SIMULATOR PENGISIAN -->
+    <section class="card" id="sec-7">
+      <div class="sec-head">
+        <h2>7. Database / MySQL &amp; Simulator Pengisian Data (Blog / WordPress / Blogger)</h2>
+        <span class="sec-tag">Instruksi 7</span>
+      </div>
+
+      <p>
+        Gunakan form di bawah ini untuk menambahkan data pengajuan pinjaman baru ke simulasi database, men-generate query <code>INSERT INTO</code> otomatis, dan melihat hasil tabelnya secara langsung.
+      </p>
+
+      <div class="interactive-box">
+        <form id="formPengajuan" class="form-grid">
+          <div class="field">
+            <label for="namaNasabah">Nama Nasabah</label>
+            <input type="text" id="namaNasabah" value="Andi Pratama" required />
+          </div>
+          <div class="field">
+            <label for="nikNasabah">NIK (16 Digit)</label>
+            <input type="text" id="nikNasabah" value="3171051907950009" maxlength="16" required />
+          </div>
+          <div class="field">
+            <label for="produkSelect">Produk Pinjaman</label>
+            <select id="produkSelect">
+              <option value="1|Pinjaman Kilat 30 Hari|0.300|2.00|30">Pinjaman Kilat 30 Hari (0.3%/hari)</option>
+              <option value="2|Pinjaman Usaha 60 Hari|0.250|3.00|60">Pinjaman Usaha 60 Hari (0.25%/hari)</option>
+            </select>
+          </div>
+          <div class="field">
+            <label for="nominalInput">Nominal Pinjaman (Rp)</label>
+            <input type="number" id="nominalInput" value="4000000" min="500000" step="100000" required />
+          </div>
+          <div class="field">
+            <label for="bankInput">Bank Pencairan</label>
+            <input type="text" id="bankInput" value="Bank BNI" required />
+          </div>
+          <div class="field">
+            <label for="tujuanInput">Tujuan Pinjaman</label>
+            <input type="text" id="tujuanInput" value="Modal tambahan toko online" required />
+          </div>
+        </form>
+
+        <div class="btn-row">
+          <button type="button" class="btn-primary" id="btnTambahData">+ Isi Data &amp; Generate SQL</button>
+          <button type="button" class="btn-secondary" id="btnCopySql">Salin Query SQL</button>
+          <button type="button" class="btn-success" id="btnDownloadSql">Unduh File .SQL</button>
+          <button type="button" class="btn-secondary" onclick="window.print()">Cetak / Simpan PDF</button>
+          <span class="status-toast" id="toastMsg"></span>
+        </div>
+
+        <h3>Hasil Query SQL Ter-generate</h3>
+        <pre><code id="generatedSql">-- Klik "+ Isi Data &amp; Generate SQL" untuk menghasilkan query INSERT baru</code></pre>
+
+        <h3>Data Pengajuan Tersimpan di Simulasi</h3>
+        <div class="table-wrap">
+          <table>
+            <thead>
+              <tr>
+                <th>ID</th>
+                <th>No. Pengajuan</th>
+                <th>Nasabah</th>
+                <th>NIK</th>
+                <th>Produk</th>
+                <th>Nominal</th>
+                <th>Bank</th>
+                <th>Status</th>
+              </tr>
+            </thead>
+            <tbody id="tbodyPengajuan"></tbody>
+          </table>
+        </div>
+      </div>
+
+      <div class="info-box">
+        <strong>Catatan Publikasi ke Blog / Blogger / WordPress:</strong>
+        Di <strong>WordPress</strong>, tempelkan konten per bagian menggunakan blok <em>Heading</em>, <em>Table</em>, dan <em>Code</em> (atau gunakan plugin <em>Custom HTML</em> untuk blok interaktif). Di <strong>Blogger</strong>, gunakan mode <em>HTML view</em> pada editor postingan dan pastikan tag <code>&lt;style&gt;</code> &amp; <code>&lt;script&gt;</code> tidak terpotong tema.
+      </div>
+    </section>
+  </main>
+
+  <script>
+    // Tab Normalisasi
+    document.querySelectorAll(".norm-tab").forEach((btn) => {
+      btn.addEventListener("click", () => {
+        document.querySelectorAll(".norm-tab").forEach((b) => b.classList.remove("active"));
+        document.querySelectorAll(".norm-panel").forEach((p) => p.classList.remove("active"));
+        btn.classList.add("active");
+        document.getElementById("norm-" + btn.dataset.norm).classList.add("active");
+      });
+    });
+
+    // Data awal simulasi
+    const dataPengajuan = [
+      {
+        id: 1,
+        nomor: "PGJ-202611-001",
+        nama: "Rina Kusuma",
+        nik: "3174015504960001",
+        produk: "Pinjaman Kilat 30 Hari",
+        nominal: 3000000,
+        bank: "Bank BCA",
+        status: "DISETUJUI"
+      },
+      {
+        id: 2,
+        nomor: "PGJ-202611-002",
+        nama: "Budi Santoso",
+        nik: "3273021008920004",
+        produk: "Pinjaman Usaha 60 Hari",
+        nominal: 10000000,
+        bank: "Bank Mandiri",
+        status: "MENUNGGU_REVIEW"
+      }
+    ];
+
+    let lastGeneratedSql = `-- Contoh INSERT pengajuan pinjaman\nINSERT INTO pengajuan_pinjaman (nomor_pengajuan, id_user, id_produk, id_rekening, nominal_diajukan, tenor_hari, tujuan_pinjaman, status_pengajuan)\nVALUES ('PGJ-202611-003', 1, 1, 1, 4000000.00, 30, 'Modal tambahan toko online', 'MENUNGGU_REVIEW');`;
+
+    function formatRupiah(num) {
+      return "Rp" + Number(num).toLocaleString("id-ID");
+    }
+
+    function escSql(str) {
+      return String(str).replace(/'/g, "''");
+    }
+
+    function renderTabel() {
+      const tbody = document.getElementById("tbodyPengajuan");
+      tbody.innerHTML = dataPengajuan.map((row) => `
+        <tr>
+          <td>${row.id}</td>
+          <td><code>${row.nomor}</code></td>
+          <td>${row.nama}</td>
+          <td><code>${row.nik}</code></td>
+          <td>${row.produk}</td>
+          <td><strong>${formatRupiah(row.nominal)}</strong></td>
+          <td>${row.bank}</td>
+          <td><strong>${row.status}</strong></td>
+        </tr>
+      `).join("");
+    }
+
+    function showToast(msg) {
+      const el = document.getElementById("toastMsg");
+      el.textContent = msg;
+      setTimeout(() => { el.textContent = ""; }, 3000);
+    }
+
+    document.getElementById("btnTambahData").addEventListener("click", () => {
+      const nama = document.getElementById("namaNasabah").value.trim();
+      const nik = document.getElementById("nikNasabah").value.trim();
+      const [idProduk, namaProduk, , , tenor] = document.getElementById("produkSelect").value.split("|");
+      const nominal = Number(document.getElementById("nominalInput").value);
+      const bank = document.getElementById("bankInput").value.trim();
+      const tujuan = document.getElementById("tujuanInput").value.trim();
+
+      if (!nama || !nik || !nominal || !bank || !tujuan) {
+        showToast("Lengkapi semua kolom terlebih dahulu!");
+        return;
+      }
+
+      const nextId = dataPengajuan.length + 1;
+      const nomor = `PGJ-202611-${String(nextId).padStart(3, "0")}`;
+
+      dataPengajuan.push({
+        id: nextId,
+        nomor,
+        nama,
+        nik,
+        produk: namaProduk,
+        nominal,
+        bank,
+        status: "MENUNGGU_REVIEW"
+      });
+
+      const sqlSnippet = [
+        `-- Tambah nasabah & pengajuan baru (#${nextId})`,
+        `INSERT INTO users (kode_user, nama_lengkap, nik, tanggal_lahir, jenis_kelamin, email, no_hp, alamat_lengkap, kota, pekerjaan, pendapatan_bulanan, skor_kredit, role_user, status_akun)`,
+        `VALUES ('USR-${String(100 + nextId)}', '${escSql(nama)}', '${escSql(nik)}', '1995-07-19', 'L', 'user${nextId}@example.com', '0812000000${nextId}', 'Jl. Sudirman No. ${nextId}', 'Jakarta', 'Karyawan', 9000000.00, 720, 'BORROWER', 'AKTIF');`,
+        ``,
+        `SET @last_user_id = LAST_INSERT_ID();`,
+        `INSERT INTO rekening_bank (id_user, nama_bank, nomor_rekening, atas_nama, is_utama)`,
+        `VALUES (@last_user_id, '${escSql(bank)}', '90012345${nextId}', '${escSql(nama.toUpperCase())}', 1);`,
+        ``,
+        `SET @last_rek_id = LAST_INSERT_ID();`,
+        `INSERT INTO pengajuan_pinjaman (nomor_pengajuan, id_user, id_produk, id_rekening, nominal_diajukan, tenor_hari, tujuan_pinjaman, status_pengajuan)`,
+        `VALUES ('${nomor}', @last_user_id, ${idProduk}, @last_rek_id, ${nominal.toFixed(2)}, ${tenor}, '${escSql(tujuan)}', 'MENUNGGU_REVIEW');`
+      ].join("\n");
+
+      lastGeneratedSql = sqlSnippet;
+      document.getElementById("generatedSql").textContent = sqlSnippet;
+      renderTabel();
+      showToast("Data ditambahkan & SQL siap disalin!");
+    });
+
+    document.getElementById("btnCopySql").addEventListener("click", async () => {
+      try {
+        await navigator.clipboard.writeText(lastGeneratedSql);
+        showToast("Query SQL berhasil disalin!");
+      } catch {
+        showToast("Gagal menyalin otomatis, silakan blok teks SQL.");
+      }
+    });
+
+    document.getElementById("btnDownloadSql").addEventListener("click", () => {
+      const blob = new Blob([lastGeneratedSql + "\n"], { type: "application/sql;charset=utf-8" });
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement("a");
+      a.href = url;
+      a.download = "pengajuan_pinjaman_baru.sql";
+      a.click();
+      URL.revokeObjectURL(url);
+      showToast("File .sql diunduh!");
+    });
+
+    renderTabel();
+  </script>
+</body>
+</html>
